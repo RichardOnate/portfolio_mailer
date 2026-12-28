@@ -26,16 +26,18 @@ Este proyecto es una REST API desarrollada con **NestJS** para gestionar el env�
 ## 📦 Instalación
 
 1. Clona el repositorio:
+
    ```bash
    git clone https://github.com/RichardOnate/portfolio_mailer.git
    cd portfolio_mailer
    ```
 
 2. Instala las dependencias:
+
    ```bash
    npm install
    ```
-   
+
 3. Crea un archivo `.env` en la raíz del proyecto con la siguiente configuración:
 
 ```yaml
@@ -67,10 +69,10 @@ CLIENT_URL= URL Front
 
    ```bash
    # Modo desarrollo
-   npm run start:dev
+   pnpm run start:dev
 
    # Modo producción
-   npm run start:prod
+   pnpm run start:prod
    ```
 
 ---
@@ -96,13 +98,12 @@ http://localhost:3000/docs
 {
   "fullName": "Juan Pérez",
   "email": "juan@example.com",
-  "subject": "Contacto vía formulario", 
+  "subject": "Contacto vía formulario",
   "message": "Hola, me interesa tu trabajo."
 }
 ```
 
 ---
-
 
 ## 🐳 Dockerización
 
@@ -123,6 +124,7 @@ docker build -t portfolio-mailer-api .
 ```bash
 docker run -p 3000:3000 --env-file .env portfolio-mailer-api
 ```
+
 > NOTA:
 > Ten en cuenta los puertos definidos anteriormente.
 
