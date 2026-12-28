@@ -15,12 +15,12 @@ export class MailNotificationService extends SendMailService {
 
   async mailNotification(data: CreateMailDto) {
 
-    this.to = String(this.config.get('MAIL_USER'));
-    this.subject = 'Notificación de contacto vía formulario';
-    this.template = 'contact-form-notification';
-    this.context = data;
-
-    return await this.sendMail();
+    return this.sendMail(
+      String(this.config.get('MAIL_USER')),
+      'Notificación de contacto vía formulario',
+      'contact-form-notification',
+      data,
+    );
   
   }
 

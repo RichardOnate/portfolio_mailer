@@ -14,12 +14,12 @@ constructor(
 
     async usercontactMail(data: CreateMailDto) {
       const { email } = data
-      this.to = email;
-      this.subject = 'Formulario de contacto';
-      this.template = 'contact-form-user';
-      this.context = data;
-  
-      return await this.sendMail();
+      return this.sendMail(
+        email,
+        'Formulario de contacto',
+        'contact-form-user',
+        data,
+      );
  
     }
 }

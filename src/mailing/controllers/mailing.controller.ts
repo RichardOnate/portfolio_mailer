@@ -2,7 +2,7 @@ import { Controller, Post, Body, UseGuards, InternalServerErrorException, HttpCo
 import { MailUserService } from '../services/mail-user.service';
 import { MailNotificationService } from '../services/mail-notification.service';
 import { CreateMailDto } from '../dto/create-mail.dto';
-import { ApiKeyGuard } from 'src/guards/auth-guard';
+import { ApiKeyGuard } from '../../guards/auth-guard';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
 
 @ApiTags('Mailing')

@@ -12,11 +12,6 @@ type MailError = {
 
 @Injectable()
 export class SendMailService {
-  protected to: string;
-  protected subject: string;
-  protected template: string;
-  protected context: any;
-
   constructor(private readonly mailerService: MailerService) {}
 
   /**
@@ -24,12 +19,17 @@ export class SendMailService {
    *
    * @returns {Promise<SentMessageInfo | MailError>} Una promesa que se resuelve cuando el correo electrónico ha sido enviado.
    */
-  async sendMail(): Promise<SentMessageInfo | MailError> {
+  async sendMail(
+    to: string,
+    subject: string,
+    template: string,
+    context: unknown,
+  ): Promise<SentMessageInfo | MailError> {
     if (
-      this.to === undefined ||
-      this.subject === undefined ||
-      this.template === undefined ||
-      this.context === undefined
+      to === undefined ||
+      subject === undefined ||
+      template === undefined ||
+      context === undefined
     ) {
       const response = {
         statusCode: 500,
@@ -42,15 +42,15 @@ export class SendMailService {
     const templatePath = join(
       __dirname,
       '../../templates',
-      `${this.template}.hbs`,
+      `${template}.hbs`,
     );
     const source = readFileSync(templatePath, 'utf-8').toString();
     const compiledTemplate = hbs.compile(source);
 
     const mailOptions = {
-      to: this.to,
-      subject: this.subject,
-      html: compiledTemplate(this.context),
+      to,
+      subject,
+      html: compiledTemplate(context),
     };
 
 try {

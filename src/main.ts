@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { CustomOrigin } from '@nestjs/common/interfaces/external/cors-options.interface';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -9,21 +10,22 @@ async function bootstrap() {
   // Configuración de CORS
 const allowedOrigins = process.env.CLIENT_URL?.split(',').map(o => o.trim()) ?? [];
 
+const corsOrigin: CustomOrigin = (origin, callback) => {
+  // Server-to-server
+  if (!origin) {
+    return callback(null, true);
+  }
+
+  // Browser
+  if (!allowedOrigins.includes(origin)) {
+    return callback(new Error('Not allowed by CORS'), false);
+  }
+
+  callback(null, true);
+};
+
 app.enableCors({
-  origin: (origin, callback) => {
-
-    // Server-to-server
-    if (!origin) {
-      return callback(null, true);
-    }
-
-    // Browser
-    if (!allowedOrigins.includes(origin)) {
-      return callback(new Error('Not allowed by CORS'), false);
-    }
-
-    callback(null, true);
-  },
+  origin: corsOrigin,
   methods: ['POST'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 });
