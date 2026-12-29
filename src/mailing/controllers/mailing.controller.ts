@@ -1,9 +1,24 @@
-import { Controller, Post, Body, UseGuards, InternalServerErrorException, HttpCode } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  InternalServerErrorException,
+  HttpCode,
+} from '@nestjs/common';
 import { MailUserService } from '../services/mail-user.service';
 import { MailNotificationService } from '../services/mail-notification.service';
 import { CreateMailDto } from '../dto/create-mail.dto';
+import { MailingResponseDto } from '../dto/mailing-response.dto';
 import { ApiKeyGuard } from '../../guards/auth-guard';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+
+const MAIL_FAILURE_MESSAGE = 'No se pudo completar el envío de correo.';
 
 @ApiTags('Mailing')
 @ApiBearerAuth('API Key')
@@ -22,29 +37,35 @@ export class MailingController {
   })
   @ApiResponse({
     status: 202,
-    description:
-      'Email enviado con éxito',
-    type: CreateMailDto,
-    schema: {
-      $ref: getSchemaPath(CreateMailDto),
-    },
+    description: 'Los dos correos se procesaron correctamente.',
+    type: MailingResponseDto,
   })
   @ApiResponse({
     status: 500,
-    description: 'Error al enviar el correo.',
+    description:
+      'Falló al menos un envío. El otro correo podría haberse entregado.',
   })
-  
-  async sendMail(@Body() createMailDto: CreateMailDto) {
+  @ApiResponse({
+    status: 400,
+    description: 'El cuerpo de la solicitud no cumple el DTO.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'La API Key está ausente o no es válida.',
+  })
+
+  async sendMail(
+    @Body() createMailDto: CreateMailDto,
+  ): Promise<MailingResponseDto> {
     try {
       await Promise.all([
         this.userMailService.usercontactMail(createMailDto),
         this.notificationService.mailNotification(createMailDto),
       ]);
-  
+
       return { success: true, message: 'Email enviado con éxito', status: 202 };
-    } catch (error) {
-      throw new InternalServerErrorException(`Error sending email: ${error.message}`);
+    } catch {
+      throw new InternalServerErrorException(MAIL_FAILURE_MESSAGE);
     }
   }
-  
 }

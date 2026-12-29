@@ -7,6 +7,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { join } from 'path';
 import { MailNotificationService } from './services/mail-notification.service';
+import { ApiKeyGuard } from '../guards/auth-guard';
 
 @Module({
   imports: [
@@ -38,7 +39,12 @@ import { MailNotificationService } from './services/mail-notification.service';
     }),
   ],
   controllers: [MailingController],
-  providers: [MailUserService, SendMailService, MailNotificationService],
+  providers: [
+    MailUserService,
+    SendMailService,
+    MailNotificationService,
+    ApiKeyGuard,
+  ],
   exports: [MailUserService, SendMailService],
 })
 export class MailingModule {}
